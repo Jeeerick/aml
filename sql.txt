@@ -1,0 +1,70 @@
+-- Create database
+CREATE DATABASE IF NOT EXISTS aml_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE aml_db;
+
+-- Users table
+CREATE TABLE IF NOT EXISTS users (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    avatar_color VARCHAR(7) DEFAULT '#4b6cb7',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Items table
+CREATE TABLE IF NOT EXISTS items (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    item_number VARCHAR(20) UNIQUE NOT NULL,
+    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    reason TEXT,
+    assigned_to INT,
+    level ENUM('level1', 'level2', 'level3', 'level4') DEFAULT 'level1',
+    progress ENUM('Open (on time)', 'Open (delay)', 'Closed') DEFAULT 'Open (on time)',
+    due_date DATE,
+    closed_date DATE,
+    link VARCHAR(500),
+    FOREIGN KEY (assigned_to) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Weekly updates table (MOM tracking)
+CREATE TABLE IF NOT EXISTS weekly_updates (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    item_id INT NOT NULL,
+    update_date DATE NOT NULL,
+    minutes_of_meeting TEXT,
+    updated_by INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE CASCADE,
+    FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Insert sample users
+INSERT INTO users (name, email, avatar_color) VALUES 
+('John Smith', 'john@example.com', '#4b6cb7'),
+('Sarah Johnson', 'sarah@example.com', '#e74c3c'),
+('Mike Wilson', 'mike@example.com', '#27ae60'),
+('Emma Davis', 'emma@example.com', '#f39c12'),
+('David Brown', 'david@example.com', '#8e44ad'),
+('Lisa Anderson', 'lisa@example.com', '#3498db');
+
+-- Insert sample items
+INSERT INTO items (item_number, title, description, reason, assigned_to, level, progress, due_date, closed_date, link) VALUES
+('AML-2401-001', 'Update Project Documentation', 'Complete the technical documentation for the new API endpoints', 'Required for client review', 1, 'level2', 'Open (on time)', '2024-01-20', NULL, 'https://docs.google.com/document/1'),
+('AML-2401-002', 'Fix Login Bug', 'Users are experiencing issues with the login page on mobile devices', 'High priority bug affecting users', 2, 'level1', 'Open (delay)', '2024-01-15', NULL, 'https://github.com/issues/123'),
+('AML-2401-003', 'Database Optimization', 'Optimize slow queries and add necessary indexes', 'Performance improvement', 3, 'level3', 'Closed', '2024-01-10', '2024-01-12', 'https://confluence.company.com/db-opt'),
+('AML-2401-004', 'Security Audit', 'Conduct security audit for the payment module', 'Compliance requirement', 4, 'level4', 'Open (on time)', '2024-01-25', NULL, 'https://security.portal.com/audit'),
+('AML-2401-005', 'User Training', 'Conduct training session for new features', 'User adoption improvement', 5, 'level2', 'Open (on time)', '2024-01-18', NULL, 'https://teams.microsoft.com/training'),
+('AML-2401-006', 'Backup System Test', 'Test the backup and recovery process', 'Disaster recovery compliance', 6, 'level3', 'Open (delay)', '2024-01-12', NULL, 'https://backup.system.com/test'),
+('AML-2401-007', 'Mobile App Update', 'Update mobile app with new UI components', 'App store submission deadline', 1, 'level1', 'Closed', '2024-01-05', '2024-01-08', 'https://appstore.com/update'),
+('AML-2401-008', 'Server Migration', 'Migrate staging server to new infrastructure', 'Cost optimization', 2, 'level4', 'Open (on time)', '2024-01-30', NULL, 'https://server.admin.com/migration');
+
+-- Insert sample weekly updates
+INSERT INTO weekly_updates (item_id, update_date, minutes_of_meeting, updated_by) VALUES
+(1, '2024-01-08', 'Discussed documentation requirements with the team. John will complete sections 1-3 by Wednesday.', 1),
+(1, '2024-01-15', 'Documentation is 70% complete. Need to add API endpoint examples.', 1),
+(2, '2024-01-08', 'Identified the root cause - CSS media query issue. Sarah is working on the fix.', 2),
+(3, '2024-01-08', 'Database optimization completed. Query performance improved by 40%.', 3),
+(4, '2024-01-15', 'Security audit scheduled for Jan 20th. Preparing checklist.', 4),
+(5, '2024-01-08', 'Training materials prepared. Session scheduled for Jan 18th.', 5);
